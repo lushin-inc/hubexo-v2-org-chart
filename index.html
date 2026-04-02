@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hubexo – Organization Chart v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #FFFFFF;
+    --off-white: #F8F9FB;
+    --navy: #1B2A4A;
+    --slate: #5A6A85;
+    --muted: #8E99AB;
+    --border: #E1E5EC;
+    --border-light: #EEF1F5;
+    --coral: #E8573A;
+    --blue: #3574C4;
+    --teal: #2A9D8F;
+    --amber: #D4882C;
+    --shadow-md: 0 4px 16px rgba(27,42,74,0.07);
+    --radius: 8px;
+    --radius-sm: 6px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Source Sans 3', 'Source Sans Pro', system-ui, sans-serif;
+    background: var(--white);
+    color: var(--navy);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 48px 32px 72px;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--navy);
+    padding-bottom: 16px;
+    margin-bottom: 48px;
+  }
+  .header-left h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--navy);
+    letter-spacing: -0.3px;
+    line-height: 1;
+  }
+  .header-left h1 span { color: var(--coral); }
+  .header-left .sub {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--slate);
+    margin-top: 4px;
+  }
+  .header-right {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Card base ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    text-align: center;
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+  }
+  .card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .card .name { font-weight: 700; font-size: 15px; color: var(--navy); line-height: 1.2; }
+  .card .role { font-size: 12.5px; color: var(--slate); font-weight: 400; margin-top: 2px; }
+
+  /* ── President ── */
+  .president-wrap { text-align: center; }
+  .president {
+    display: inline-block;
+    border: 2px solid var(--navy);
+    padding: 20px 32px;
+  }
+  .president .name { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; }
+  .president .role { font-size: 13px; }
+  .president .reports-to { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* ── SVG connectors ── */
+  .connector-svg {
+    display: block;
+    width: 100%;
+    height: 44px;
+    overflow: visible;
+  }
+  .connector-svg line {
+    stroke: var(--border);
+    stroke-width: 1.5;
+  }
+
+  /* ── 4-column teams grid ── */
+  .teams {
+    display: grid;
+    grid-template-columns: 0.7fr 2.2fr 1fr 1.2fr;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .teams { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .teams { grid-template-columns: 1fr; } }
+
+  .team { display: flex; flex-direction: column; align-items: stretch; }
+
+  /* ── Manager cards ── */
+  .mgr {
+    border-left: 3px solid transparent;
+    text-align: left;
+    padding: 14px 18px;
+  }
+  .mgr .label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; margin-bottom: 4px;
+  }
+  .mgr .count { font-weight: 400; opacity: 0.6; margin-left: 2px; }
+
+  .mgr.ops    { border-left-color: var(--amber); }
+  .mgr.ops .label  { color: var(--amber); }
+  .mgr.core   { border-left-color: var(--coral); }
+  .mgr.core .label { color: var(--coral); }
+  .mgr.cre    { border-left-color: var(--blue); }
+  .mgr.cre .label  { color: var(--blue); }
+  .mgr.am     { border-left-color: var(--teal); }
+  .mgr.am .label   { color: var(--teal); }
+
+  /* ── Report rows ── */
+  .reports { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+
+  .report {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    background: var(--off-white);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  .report:hover {
+    border-color: var(--border);
+    box-shadow: 0 2px 8px rgba(27,42,74,0.05);
+  }
+
+  .report .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 11px; color: #fff; flex-shrink: 0;
+  }
+  .report .info { flex: 1; }
+  .report .name { font-size: 13.5px; font-weight: 600; }
+  .report .role { font-size: 11.5px; font-weight: 400; margin-top: 0; }
+
+  .report.core .avatar { background: var(--coral); }
+  .report.cre  .avatar { background: var(--blue); }
+  .report.am   .avatar { background: var(--teal); }
+
+  .divider {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted);
+    padding: 8px 14px 2px;
+  }
+
+  .no-reports {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 12px 14px;
+    font-style: italic;
+  }
+
+  /* ── Fade-in ── */
+  .fi { opacity: 0; transform: translateY(10px); animation: fadeUp 0.4s ease forwards; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .d1 { animation-delay: 0.05s; }
+  .d2 { animation-delay: 0.12s; }
+  .d3 { animation-delay: 0.18s; }
+  .d4 { animation-delay: 0.26s; }
+
+  .footer {
+    text-align: center; margin-top: 48px; padding-top: 20px;
+    border-top: 1px solid var(--border-light);
+    font-size: 11px; color: var(--muted);
+  }
+  .footer strong { color: var(--slate); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="fi">
+    <div class="header-left">
+      <h1>Hubexo <span>·</span> Org Chart <span>·</span> v2</h1>
+      <div class="sub">Current team structure · 22 members</div>
+    </div>
+    <div class="header-right">Prepared by Lushin</div>
+  </header>
+
+  <div class="president-wrap fi d1">
+    <div class="card president">
+      <div class="name">Kyle Camp</div>
+      <div class="role">President</div>
+      <div class="reports-to">Reports to Derren Nesbit, CRO</div>
+    </div>
+  </div>
+
+  <svg class="connector-svg fi d2" viewBox="0 0 1000 44" preserveAspectRatio="none">
+    <line x1="500" y1="0" x2="500" y2="22" />
+    <line x1="80" y1="22" x2="920" y2="22" />
+    <line x1="80"  y1="22" x2="80"  y2="44" />
+    <line x1="380" y1="22" x2="380" y2="44" />
+    <line x1="680" y1="22" x2="680" y2="44" />
+    <line x1="920" y1="22" x2="920" y2="44" />
+  </svg>
+
+  <div class="teams fi d3">
+
+    <div class="team">
+      <div class="card mgr ops">
+        <div class="label">Operations</div>
+        <div class="name">Justine</div>
+        <div class="role">Manager, Ops</div>
+      </div>
+      <div class="no-reports">No direct reports listed</div>
+    </div>
+
+    <div class="team">
+      <div class="card mgr core">
+        <div class="label">Core Sales <span class="count">· 10 reports</span></div>
+        <div class="name">Darren Kerr</div>
+        <div class="role">Core Sales Manager</div>
+      </div>
+      <div class="reports">
+        <div class="report core"><div class="avatar">JB</div><div class="info"><div class="name">Jason Brandschain</div><div class="role">Sr Salesperson</div></div></div>
+        <div class="report core"><div class="avatar">J</div><div class="info"><div class="name">Jason (2)</div><div class="role">Sr Salesperson</div></div></div>
+        <div class="report core"><div class="avatar">G</div><div class="info"><div class="name">Glen</div><div class="role">Sr Salesperson</div></div></div>
+        <div class="report core"><div class="avatar">K</div><div class="info"><div class="name">Kevin</div><div class="role">Salesperson</div></div></div>
+        <div class="report core"><div class="avatar">C</div><div class="info"><div class="name">Chip</div><div class="role">Salesperson</div></div></div>
+        <div class="report core"><div class="avatar">G</div><div class="info"><div class="name">Greg</div><div class="role">Salesperson</div></div></div>
+        <div class="report core"><div class="avatar">J</div><div class="info"><div class="name">Josh</div><div class="role">Salesperson</div></div></div>
+        <div class="report core"><div class="avatar">M</div><div class="info"><div class="name">Megan</div><div class="role">Salesperson</div></div></div>
+        <div class="report core"><div class="avatar">R</div><div class="info"><div class="name">Robert</div><div class="role">Salesperson</div></div></div>
+        <div class="divider">SDRs</div>
+        <div class="report core"><div class="avatar">S</div><div class="info"><div class="name">Sandra</div><div class="role">SDR</div></div></div>
+        <div class="report core"><div class="avatar">T</div><div class="info"><div class="name">Thomas</div><div class="role">SDR</div></div></div>
+      </div>
+    </div>
+
+    <div class="team">
+      <div class="card mgr cre">
+        <div class="label">CRE Sales <span class="count">· 1 report</span></div>
+        <div class="name">Alex Deloach</div>
+        <div class="role">CRE Sales Manager</div>
+      </div>
+      <div class="reports">
+        <div class="report cre"><div class="avatar">S</div><div class="info"><div class="name">Sarah</div><div class="role">CRE Salesperson</div></div></div>
+      </div>
+    </div>
+
+    <div class="team">
+      <div class="card mgr am">
+        <div class="label">Account Management <span class="count">· 4 reports</span></div>
+        <div class="name">Craig Fuss</div>
+        <div class="role">AM Team Manager</div>
+      </div>
+      <div class="reports">
+        <div class="report am"><div class="avatar">J</div><div class="info"><div class="name">Jon</div><div class="role">Sr Account Manager</div></div></div>
+        <div class="report am"><div class="avatar">J</div><div class="info"><div class="name">Jeff</div><div class="role">Account Manager</div></div></div>
+        <div class="report am"><div class="avatar">S</div><div class="info"><div class="name">Susan</div><div class="role">Account Manager</div></div></div>
+        <div class="report am"><div class="avatar">J</div><div class="info"><div class="name">Jeremy</div><div class="role">Account Manager</div></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer fi d4">
+    <strong>Lushin</strong> · Sandler Training · Indianapolis
+  </div>
+
+</div>
+</body>
+</html>
